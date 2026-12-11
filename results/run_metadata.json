@@ -1,0 +1,24 @@
+{
+  "versions": {
+    "python": "3.12.10",
+    "numpy": "1.26.4",
+    "pandas": "2.3.3",
+    "sklearn": "1.9.1"
+  },
+  "audit": {
+    "raw_rows": 4143,
+    "empty_text_rows": 1,
+    "conflicting_text_groups_removed": 0,
+    "duplicate_rows_removed": 28,
+    "eligible_negatives": 897,
+    "eligible_positives": 2305,
+    "sample_rows": 1897,
+    "train_rows": 1422,
+    "test_rows": 475
+  },
+  "seed": 42,
+  "svd_variance": 0.23933253363461734,
+  "pca_variance": 0.15977860114497533,
+  "reproducible_predictions": true,
+  "inference_did_not_refit": true
+}

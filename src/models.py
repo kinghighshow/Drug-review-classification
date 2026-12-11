@@ -1,26 +1,52 @@
-"""Training and evaluating the three classification pipelines."""
-
+"""Echezona Oji: reduction classifiers; baseline/evaluation are integration support."""
+from time import perf_counter
 import numpy as np
 import pandas as pd
 from sklearn.naive_bayes import MultinomialNB
-
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix
 from src import config
 
-
 class ModelSuite:
-    """Holds the NB baseline and the SVD and PCA logistic regression models, plus their metrics."""
-
     def __init__(self, random_state=config.RANDOM_STATE):
         self.random_state = random_state
-        self.models = {}
-        self.results = {}
+        self.models, self.results, self.fit_seconds = {}, {}, {}
+
+    def _fit(self, name, model, X, y):
+        start = perf_counter()
+        self.models[name] = model.fit(X, y)
+        self.fit_seconds[name] = perf_counter() - start
+        return self.models[name]
 
     def train_naive_bayes(self, X_train, y_train):
-        """Model 1: Multinomial Naive Bayes on TF-IDF features."""
-        model = MultinomialNB()  # works directly on the sparse TF-IDF matrix
-        model.fit(X_train, y_train)
-        self.models["naive_bayes"] = model
+        model = self._fit('Naive Bayes', MultinomialNB(), X_train, y_train)
+        self.models['naive_bayes'] = model
         return model
+
+    def train_svd_logreg(self, X_train, y_train):
+        return self._fit('SVD + LR', LogisticRegression(max_iter=3000,
+            random_state=self.random_state), X_train, y_train)
+
+    def train_pca_logreg(self, X_train, y_train):
+        return self._fit('PCA + LR', LogisticRegression(max_iter=3000,
+            random_state=self.random_state), X_train, y_train)
+
+    def evaluate(self, name, X_test, y_test):
+        name = 'Naive Bayes' if name == 'naive_bayes' else name
+        start = perf_counter()
+        pred = self.models[name].predict(X_test)
+        self.results[name] = dict(accuracy=accuracy_score(y_test, pred),
+            precision=precision_score(y_test, pred, zero_division=0),
+            recall=recall_score(y_test, pred, zero_division=0),
+            f1=f1_score(y_test, pred, zero_division=0),
+            macro_f1=f1_score(y_test, pred, average='macro', zero_division=0),
+            fit_seconds=self.fit_seconds[name], predict_seconds=perf_counter()-start,
+            confusion_matrix=confusion_matrix(y_test, pred, labels=[0,1]), predictions=pred)
+        return self.results[name]
+
+    def summary(self):
+        return pd.DataFrame({name: {k:v for k,v in result.items()
+            if np.isscalar(v)} for name, result in self.results.items()}).T.rename_axis('model')
 
     def top_words_naive_bayes(self, feature_names, n=20):
         """Return the n terms that most favour each class in the Naive Bayes model.
@@ -37,19 +63,3 @@ class ModelSuite:
             "top_negative": feature_names[order[:n]],
             "top_positive": feature_names[order[::-1][:n]],
         })
-
-    def train_svd_logreg(self, X_train, y_train):
-        """Model 2: Logistic Regression on SVD features."""
-        raise NotImplementedError
-
-    def train_pca_logreg(self, X_train, y_train):
-        """Model 3: Logistic Regression on PCA features."""
-        raise NotImplementedError
-
-    def evaluate(self, name, X_test, y_test):
-        """Store accuracy, precision, recall, F1 and the confusion matrix for one model."""
-        raise NotImplementedError
-
-    def summary(self):
-        """Return a DataFrame comparing the metrics of all trained models."""
-        raise NotImplementedError

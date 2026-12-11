@@ -1,5 +1,10 @@
 """Feature extraction: TF-IDF plus TruncatedSVD and PCA reductions."""
 
+import numpy as np
+import pandas as pd
+from scipy import sparse
+from sklearn.decomposition import TruncatedSVD, PCA
+from sklearn.preprocessing import StandardScaler
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, TfidfVectorizer
 
 from src import config
@@ -52,9 +57,47 @@ class FeatureBuilder:
         return X_train_tfidf, X_test_tfidf
 
     def fit_svd(self, X_train_tfidf, X_test_tfidf):
-        """Apply TruncatedSVD to the sparse TF-IDF matrices."""
-        raise NotImplementedError
+        self._check_rank(X_train_tfidf)
+        self.svd = TruncatedSVD(n_components=self.n_components, n_iter=7,
+                               random_state=self.random_state)
+        train = self.svd.fit_transform(X_train_tfidf)
+        return train, self.svd.transform(X_test_tfidf)
 
     def fit_pca(self, X_train_tfidf, X_test_tfidf):
-        """Convert to dense, apply StandardScaler, then PCA."""
-        raise NotImplementedError
+        self._check_rank(X_train_tfidf)
+        self.scaler = StandardScaler()
+        train = self.scaler.fit_transform(self._dense(X_train_tfidf))
+        test = self.scaler.transform(self._dense(X_test_tfidf))
+        self.pca = PCA(n_components=self.n_components, svd_solver='randomized',
+                       iterated_power=7, random_state=self.random_state)
+        return self.pca.fit_transform(train), self.pca.transform(test)
+
+    def _check_rank(self, X):
+        if not 1 <= self.n_components < min(X.shape):
+            raise ValueError(f'n_components must be between 1 and {min(X.shape)-1}; got {self.n_components}')
+
+
+    @staticmethod
+    def _dense(X):
+        # Dense PCA is deliberate for this small project, but not unbounded corpora.
+        if X.shape[0] * X.shape[1] * 8 > 1_000_000_000:
+            raise MemoryError('Dense matrix exceeds 1 GB; reduce data/features or use SVD.')
+        return X.toarray() if sparse.issparse(X) else np.asarray(X)
+
+
+    def transform_svd(self, texts):
+        return self.svd.transform(self.vectorizer.transform(texts))
+
+
+    def transform_pca(self, texts):
+        return self.pca.transform(self.scaler.transform(self._dense(self.vectorizer.transform(texts))))
+
+
+    def svd_terms(self, n_components=10, n_terms=8):
+        terms = self.vectorizer.get_feature_names_out()
+        rows = []
+        for i, weights in enumerate(self.svd.components_[:n_components]):
+            rows.append({'component': i+1,
+                'positive_terms': ', '.join(terms[np.argsort(weights)[-n_terms:][::-1]]),
+                'negative_terms': ', '.join(terms[np.argsort(weights)[:n_terms]])})
+        return pd.DataFrame(rows)
