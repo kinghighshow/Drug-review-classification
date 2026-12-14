@@ -1,4 +1,4 @@
-"""Echezona Oji: reduction classifiers; baseline/evaluation are integration support."""
+"""ModelSuite: trains and evaluates the three classification pipelines."""
 from time import perf_counter
 import numpy as np
 import pandas as pd
@@ -19,9 +19,7 @@ class ModelSuite:
         return self.models[name]
 
     def train_naive_bayes(self, X_train, y_train):
-        model = self._fit('Naive Bayes', MultinomialNB(), X_train, y_train)
-        self.models['naive_bayes'] = model
-        return model
+        return self._fit('Naive Bayes', MultinomialNB(), X_train, y_train)
 
     def train_svd_logreg(self, X_train, y_train):
         return self._fit('SVD + LR', LogisticRegression(max_iter=3000,
@@ -55,11 +53,28 @@ class ModelSuite:
         large positive values point to positive reviews, large negative values to
         negative reviews.
         """
-        model = self.models["naive_bayes"]
+        model = self.models["Naive Bayes"]
         log_ratio = model.feature_log_prob_[1] - model.feature_log_prob_[0]
         order = np.argsort(log_ratio)
         feature_names = np.asarray(feature_names)
         return pd.DataFrame({
             "top_negative": feature_names[order[:n]],
+            "top_negative_log_ratio": log_ratio[order[:n]],
             "top_positive": feature_names[order[::-1][:n]],
+            "top_positive_log_ratio": log_ratio[order[::-1][:n]],
         })
+
+    def confident_mistakes(self, name, X_test, texts, y_test, n=3):
+        """Return the n test reviews this model got wrong with the most confidence.
+
+        Confidence is the probability the model gave to its (wrong) predicted class.
+        """
+        model = self.models[name]
+        proba = model.predict_proba(X_test)[:, list(model.classes_).index(1)]
+        pred = (proba >= 0.5).astype(int)
+        frame = pd.DataFrame({"text": np.asarray(texts), "true_label": np.asarray(y_test),
+                              "predicted_label": pred, "p_positive": proba},
+                             index=getattr(texts, "index", None))
+        wrong = frame.loc[frame.true_label.ne(frame.predicted_label)].copy()
+        wrong["confidence"] = np.where(wrong.predicted_label.eq(1), wrong.p_positive, 1 - wrong.p_positive)
+        return wrong.sort_values("confidence", ascending=False).head(n)

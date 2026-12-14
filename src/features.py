@@ -18,8 +18,14 @@ NEGATION_WORDS = frozenset({
     "nobody", "neither", "nowhere", "cannot", "without",
 })
 
-# Stopword list used by TF-IDF: scikit-learn's English list minus the negations.
-STOP_WORDS = sorted(ENGLISH_STOP_WORDS - NEGATION_WORDS)
+# Context words that scikit-learn's list also removes but that carry meaning in
+# drug reviews: "side" (side effects), "very" and "too" (intensity, e.g. "too
+# much", "very well") and "against". The team decided to keep them as features.
+CONTEXT_WORDS = frozenset({"side", "very", "too", "against"})
+
+# Stopword list used by TF-IDF: scikit-learn's English list minus the negations
+# and the context words above.
+STOP_WORDS = sorted(ENGLISH_STOP_WORDS - NEGATION_WORDS - CONTEXT_WORDS)
 
 
 class FeatureBuilder:
