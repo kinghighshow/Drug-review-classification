@@ -7837,7 +7837,7 @@ a.anchor-link {
 <ol>
 <li>Setup</li>
 <li>Data preparation</li>
-<li>Exploratory data analysis (short version; the full EDA is in <code>john_data_eda.ipynb</code>)</li>
+<li>Exploratory data analysis</li>
 <li>Features and models</li>
 <li>Confusion matrices</li>
 <li>Model comparison</li>
@@ -8114,7 +8114,7 @@ Seed: 42 | TF-IDF features: 5000 | Components: 100
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="3.-Exploratory-data-analysis">3. Exploratory data analysis<a class="anchor-link" href="#3.-Exploratory-data-analysis">¶</a></h2><p>A short version of John's EDA (<code>notebooks/john_data_eda.ipynb</code> has the full analysis, 27 charts and the data questions). Review-level statistics use the <strong>training split only</strong>, so nothing about the test set informs our modelling choices.</p>
+<h2 id="3.-Exploratory-data-analysis">3. Exploratory data analysis<a class="anchor-link" href="#3.-Exploratory-data-analysis">¶</a></h2><p>Based on John's exploratory analysis. Review-level statistics use the <strong>training split only</strong>, so nothing about the test set informs our modelling choices.</p>
 </div>
 </div>
 </div>
@@ -8363,9 +8363,9 @@ Seed: 42 | TF-IDF features: 5000 | Components: 100
 <p><strong>What the EDA tells us</strong></p>
 <ul>
 <li>Ratings are skewed positive. 2,329 reviews are rated 8–10 but only 902 are rated 1–4, which is why we keep every negative and sample the positives.</li>
-<li>Length does not separate the classes. Negative and positive training reviews have almost the same length distribution (John measured Cohen's d ≈ 0.04), so the models have to use <em>which</em> words appear, not how many.</li>
+<li>Length does not separate the classes. Negative and positive training reviews have almost the same length distribution (Cohen's d ≈ 0.04), so the models have to use <em>which</em> words appear, not how many.</li>
 <li>Where people write is informative. Positive reviewers write more in the <em>Benefits</em> field; negative reviewers write more in the <em>Side effects</em> field. Once the three fields are joined, a model only sees this through words such as "side effects", "nausea" or "relief".</li>
-<li>Negation is everywhere. About 81% of reviews in both classes contain an explicit negation (John's section 10), so "not" alone is not a negative signal. Phrases such as "no side effects" vs "did not help" matter, which is why the stopword list keeps negations and the word "side".</li>
+<li>Negation is everywhere. About 81% of reviews in both classes contain an explicit negation , so "not" alone is not a negative signal. Phrases such as "no side effects" vs "did not help" matter, which is why the stopword list keeps negations and the word "side".</li>
 </ul>
 </div>
 </div>
@@ -8740,8 +8740,8 @@ Reduced matrices (train): (1422, 100) (1422, 100)
 <td>0.904</td>
 <td>0.828</td>
 <td>0.798</td>
-<td>0.005</td>
-<td>0.256</td>
+<td>0.008</td>
+<td>0.290</td>
 </tr>
 <tr>
 <th>SVD + LR</th>
@@ -8750,8 +8750,8 @@ Reduced matrices (train): (1422, 100) (1422, 100)
 <td>0.860</td>
 <td>0.798</td>
 <td>0.766</td>
-<td>0.008</td>
-<td>0.502</td>
+<td>0.047</td>
+<td>0.651</td>
 </tr>
 <tr>
 <th>PCA + LR</th>
@@ -8760,8 +8760,8 @@ Reduced matrices (train): (1422, 100) (1422, 100)
 <td>0.816</td>
 <td>0.791</td>
 <td>0.771</td>
-<td>0.031</td>
-<td>2.443</td>
+<td>0.068</td>
+<td>2.341</td>
 </tr>
 </tbody>
 </table>
@@ -10372,7 +10372,6 @@ Reduced matrices (train): (1422, 100) (1422, 100)
 <li>"Not bad." splits the models: two words give very little evidence, so the probabilities stay near 0.5.</li>
 <li>Most probabilities on these short reviews sit between 0.25 and 0.8. The models are much less sure on one-sentence inputs than on real reviews, which are about 120 words long.</li>
 </ul>
-<p>Antonio's notebook (<code>antonio_naive_bayes_baseline.ipynb</code>, section 8) tests more tricky reviews on the baseline.</p>
 </div>
 </div>
 </div>
@@ -10888,8 +10887,14 @@ Reduced matrices (train): (1422, 100) (1422, 100)
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="17.-Answers-to-the-analysis-questions">17. Answers to the analysis questions<a class="anchor-link" href="#17.-Answers-to-the-analysis-questions">¶</a></h2><p>The data questions (why DrugLib, why the fields were combined, why 5–7 were dropped, missing values, duplicates, sampling, the split, negation and review length) are answered in detail in section 17 of <code>john_data_eda.ipynb</code>. The modelling questions are answered here.</p>
-<p><strong>Q1. Which model performed best, and why?</strong>
+<h2 id="17.-Answers-to-the-analysis-questions">17. Answers to the analysis questions<a class="anchor-link" href="#17.-Answers-to-the-analysis-questions">¶</a></h2><h3 id="Data-questions">Data questions<a class="anchor-link" href="#Data-questions">¶</a></h3><p><strong>Why DrugLib?</strong> It contains real patient reviews that often mix benefits and side effects, which makes sentiment harder than in movie or product reviews and gives the models realistic mistakes to explain.</p>
+<p><strong>Why combine the three text fields?</strong> Benefits, side effects and comments each hold part of the patient's experience. Joining them gives one document per review and keeps reviews where one field is missing. The cost is that the model no longer knows which field a word came from.</p>
+<p><strong>Why drop ratings 5–7?</strong> Middle ratings are often neutral or mixed. Dropping them gives two clearly separated classes, at the price of a model that has never seen "it's complicated" reviews.</p>
+<p><strong>How were missing values handled?</strong> Missing text fields became empty strings before joining; only the one review with no text at all was removed. Metadata columns (drug, condition) are not used as features, so their gaps do not matter for the models.</p>
+<p><strong>Why remove duplicates, and why 1,897 reviews?</strong> Identical texts in train and test would inflate the scores. Removing 28 duplicates left 897 unique negatives (5 fewer than the 902 in the plan), so the final dataset is 897 + 1,000 = 1,897.</p>
+<p><strong>Why undersample the positives?</strong> There were 2,305 unique positives against 897 negatives. Keeping every negative and sampling 1,000 positives gives a near-balanced 47/53 dataset without inventing data, but it throws away some positive reviews and does not reflect the real class mix.</p>
+<p><strong>Why a stratified 75/25 split with a fixed seed?</strong> Stratification keeps the same class balance in train and test, and the fixed seed (42) means all three models are trained and tested on exactly the same reviews, so differences come from the models.</p>
+<h3 id="Modelling-questions">Modelling questions<a class="anchor-link" href="#Modelling-questions">¶</a></h3><p><strong>Q1. Which model performed best, and why?</strong>
 Naive Bayes, with accuracy 0.802 and positive-class F1 0.828 (macro F1 0.798), against 0.771 / 0.798 for SVD + LR and 0.773 / 0.791 for PCA + LR. Naive Bayes uses all 5,000 sparse features, so rare but decisive words and bigrams ("no benefits", "worst", "greatly reduced", "no side") keep their full weight. Multinomial Naive Bayes is also well suited to small text datasets: it has very few parameters to estimate, so 1,422 training reviews are enough. The margin is small (about 15 test reviews), so this is a result for this split, not a general law.</p>
 <p><strong>Q2. How did reducing 5,000 features to 100 affect performance?</strong>
 It cost about 3 accuracy points and 3–4 F1 points, while cutting the input to 2% of its size. Most of the useful signal survives because Logistic Regression can combine the 100 components into a sentiment direction. What is lost are the rare, specific terms: they have little variance, so they are folded into broader components or dropped. The component sweep shows that SVD needs only about 30 components to reach its plateau, while very small k (10) clearly hurts both methods.</p>
@@ -10987,15 +10992,15 @@ Duplicate texts were removed before the split, and we assert that no review text
 </tr>
 <tr>
 <td><strong>John</strong></td>
-<td>Data loading and cleaning policy, full EDA (<code>john_data_eda.ipynb</code>), one-review walkthrough, data analysis questions</td>
+<td>Data loading and cleaning policy, exploratory data analysis, one-review walkthrough examples, data analysis questions</td>
 </tr>
 <tr>
 <td><strong>Antonio</strong></td>
-<td>TF-IDF features with the negation-aware stopword list, Naive Bayes baseline and its top words, demo test cases</td>
+<td>TF-IDF features with the negation-aware stopword list, Naive Bayes baseline, its error analysis and top words</td>
 </tr>
 <tr>
 <td><strong>Eche</strong></td>
-<td>TruncatedSVD and PCA pipelines with Logistic Regression, explained variance, SVD component terms, component sweep, reproducibility checks (<code>Echezona_Oji_PROG8245_Final_Project.ipynb</code>)</td>
+<td>TruncatedSVD and PCA pipelines with Logistic Regression, explained variance, SVD component terms, component sweep, reproducibility checks</td>
 </tr>
 </tbody>
 </table>

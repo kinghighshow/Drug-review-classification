@@ -61,7 +61,7 @@ Test set, 475 reviews (225 negative, 250 positive). Positive class = 1.
 - PCA + LR has the most balanced errors: it catches the most negative reviews (163 of 225).
 - 100 components keep 24.1% of the TF-IDF variance with SVD and 16.0% of the standardised variance with PCA; sentiment lives in a few low-variance directions, so variance is a poor guide to accuracy.
 
-Figures are in [`figures/`](figures/) (PNG, plus interactive Plotly HTML for the comparison, explained variance and semantic map) and tables in [`results/`](results/). The full write-up, including answers to the analysis questions, is in the team notebook ([`notebooks/drug_review_classification.ipynb`](notebooks/drug_review_classification.ipynb), also exported as [HTML](notebooks/drug_review_classification.html)).
+Figures are in [`figures/`](figures/) (PNG, plus interactive Plotly HTML for the comparison, explained variance and semantic map) and tables in [`results/`](results/). The full write-up, including answers to the analysis questions, is in the main notebook ([`drug_review_classification.ipynb`](drug_review_classification.ipynb), also exported as [HTML](drug_review_classification.html)).
 
 Extras in the notebook: one-review walkthrough, "Ask the models" live demo, named SVD components, Naive Bayes top words, hall of shame (most confident mistakes), SVD semantic map, component sweep k = 10…200, accuracy by medical condition.
 
@@ -70,12 +70,6 @@ Extras in the notebook: one-review walkthrough, "Ask the models" live demo, name
 ```
 ├── data/                  # raw TSVs go here (not committed)
 ├── figures/               # all charts as PNG (+ Plotly HTML)
-├── notebooks/
-│   ├── drug_review_classification.ipynb      # main team notebook (run this)
-│   ├── drug_review_classification.html       # HTML export of the main notebook
-│   ├── john_data_eda.ipynb                   # full data preparation + EDA
-│   ├── antonio_naive_bayes_baseline.ipynb    # Model 1 (Naive Bayes) analysis
-│   └── Echezona_Oji_PROG8245_Final_Project.ipynb  # SVD/PCA stage notebook (reference)
 ├── results/               # metrics, variance, sweep, hall of shame (CSV / JSON)
 ├── src/
 │   ├── config.py          # shared constants (random state, TF-IDF + reduction settings)
@@ -83,6 +77,8 @@ Extras in the notebook: one-review walkthrough, "Ask the models" live demo, name
 │   ├── features.py        # FeatureBuilder: TF-IDF (stopword policy), SVD, PCA
 │   ├── models.py          # ModelSuite: train + evaluate the three pipelines
 │   └── visuals.py         # ReviewVisualizer: confusion matrices, variance, comparison, extras
+├── drug_review_classification.ipynb   # main notebook (run this)
+├── drug_review_classification.html    # HTML export of the main notebook
 └── requirements.txt       # pinned versions
 ```
 
@@ -102,14 +98,14 @@ pip install -r requirements.txt
 2. Open and run the main notebook top to bottom (about 1 minute):
 
    ```bash
-   jupyter notebook notebooks/drug_review_classification.ipynb
+   jupyter notebook drug_review_classification.ipynb
    ```
 
    Or run it headless and regenerate the HTML export:
 
    ```bash
-   jupyter nbconvert --to notebook --execute --inplace notebooks/drug_review_classification.ipynb
-   jupyter nbconvert --to html notebooks/drug_review_classification.ipynb
+   jupyter nbconvert --to notebook --execute --inplace drug_review_classification.ipynb
+   jupyter nbconvert --to html drug_review_classification.ipynb
    ```
 
 3. To try your own review, edit `my_review` in section 12 ("Ask the models") and re-run that cell.
