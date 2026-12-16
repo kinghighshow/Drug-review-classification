@@ -1,4 +1,4 @@
-"""Integration support for John's data stage; review policy with the team."""
+"""DrugReviewLoader: load, clean, label, deduplicate, sample and split the DrugLib reviews."""
 import html
 import re
 import pandas as pd

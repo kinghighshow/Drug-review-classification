@@ -16,7 +16,7 @@ TEST_FILE = DATA_DIR / "drugLibTest_raw.tsv"
 TEXT_COLUMNS = ["benefitsReview", "sideEffectsReview", "commentsReview"]
 NEGATIVE_MAX_RATING = 4   # ratings 1-4  -> label 0
 POSITIVE_MIN_RATING = 8   # ratings 8-10 -> label 1 (5-7 dropped)
-N_POSITIVE_SAMPLES = 1000  # all negatives (902) are kept
+N_POSITIVE_SAMPLES = 1000  # all unique negatives (897 after dedupe) are kept
 TEST_SIZE = 0.25
 
 # TF-IDF

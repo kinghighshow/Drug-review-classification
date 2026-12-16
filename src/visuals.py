@@ -1,7 +1,11 @@
-"""Matplotlib integration support; all required static plots export as PNG."""
+"""ReviewVisualizer: the project's matplotlib charts, exported as PNG to figures/."""
 import matplotlib.pyplot as plt
 import numpy as np
+import seaborn as sns
 from src import config
+
+NEG_COLOR, POS_COLOR = '#C44E52', '#55A868'
+METHOD_COLORS = {'SVD': '#4776A8', 'PCA': '#DD8452'}
 
 class ReviewVisualizer:
     def __init__(self, output_dir=config.FIGURES_DIR):
@@ -10,12 +14,11 @@ class ReviewVisualizer:
 
     @staticmethod
     def _draw_cm(ax, cm, title):
-        ax.imshow(cm, cmap='Blues', vmin=0)
-        for (i,j), value in np.ndenumerate(cm):
-            ax.text(j, i, str(value), ha='center', va='center',
-                    color='white' if value > cm.max()/2 else 'black', fontsize=13)
-        ax.set(xticks=[0,1], yticks=[0,1], xticklabels=['Negative','Positive'],
-            yticklabels=['Negative','Positive'], xlabel='Predicted Label', ylabel='True Label', title=title)
+        sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', vmin=0, cbar=False, square=True,
+                    annot_kws={'fontsize': 14}, linewidths=1, linecolor='white', ax=ax,
+                    xticklabels=['Negative', 'Positive'], yticklabels=['Negative', 'Positive'])
+        ax.set(xlabel='Predicted Label', ylabel='True Label', title=title)
+        ax.tick_params(axis='y', rotation=0)
 
     def confusion_matrix(self, cm, title):
         fig, ax = plt.subplots(figsize=(5,4), layout='constrained')
@@ -44,6 +47,49 @@ class ReviewVisualizer:
         summary_df[['accuracy','precision','recall','f1']].plot.bar(ax=ax, rot=0)
         ax.set(ylim=(0,1), ylabel='Score', title='Test performance | positive class = 1')
         ax.legend(loc='lower right'); ax.grid(axis='y',alpha=.2)
+        return fig
+
+    def top_words(self, top_words_df, n=15):
+        """Bar chart of the Naive Bayes terms that most favour each class."""
+        fig, axes = plt.subplots(1, 2, figsize=(12, 5.5), layout='constrained')
+        for ax, col, color, title in [(axes[0], 'top_negative', NEG_COLOR, 'Most negative terms'),
+                                      (axes[1], 'top_positive', POS_COLOR, 'Most positive terms')]:
+            rows = top_words_df.head(n)
+            score = rows[col + '_log_ratio'].abs()
+            ax.barh(rows[col][::-1], score[::-1], color=color)
+            ax.set(title=title, xlabel='|log P(term | positive) - log P(term | negative)|')
+            ax.grid(axis='x', alpha=.2)
+        fig.suptitle('Naive Bayes: terms that push a review to each class', fontweight='bold')
+        return fig
+
+    def component_sweep(self, sweep_df):
+        """Validation F1 and fit time for SVD and PCA across k components."""
+        fig, axes = plt.subplots(1, 2, figsize=(12, 4), layout='constrained')
+        for method, rows in sweep_df.groupby('method'):
+            color = METHOD_COLORS.get(method)
+            axes[0].plot(rows.k, rows.validation_f1, marker='o', ms=4, label=method, color=color)
+            axes[1].plot(rows.k, rows.cumulative_variance, marker='o', ms=4, label=method, color=color)
+        axes[0].axvline(config.N_COMPONENTS, ls='--', color='grey', lw=1)
+        axes[1].axvline(config.N_COMPONENTS, ls='--', color='grey', lw=1)
+        axes[0].set(title='Validation F1 by number of components', xlabel='Components (k)', ylabel='Validation F1')
+        axes[1].set(title='Cumulative explained variance', xlabel='Components (k)', ylabel='Variance ratio')
+        for ax in axes:
+            ax.legend(); ax.grid(alpha=.2)
+        return fig
+
+    def semantic_map(self, coords, labels, x_terms, y_terms, x_name, y_name):
+        """Scatter of reviews on two SVD components, coloured by true sentiment."""
+        fig, ax = plt.subplots(figsize=(9, 7), layout='constrained')
+        labels = np.asarray(labels)
+        for value, name, color in [(0, 'Negative', NEG_COLOR), (1, 'Positive', POS_COLOR)]:
+            mask = labels == value
+            ax.scatter(coords[mask, 0], coords[mask, 1], s=14, alpha=.55, color=color, label=name)
+        ax.axhline(0, color='grey', lw=.6); ax.axvline(0, color='grey', lw=.6)
+        box = dict(boxstyle='round', fc='white', ec='lightgrey', alpha=.9)
+        ax.text(.99, .02, '→ ' + x_terms, transform=ax.transAxes, ha='right', fontsize=9, bbox=box)
+        ax.text(.01, .98, '↑ ' + y_terms, transform=ax.transAxes, va='top', fontsize=9, bbox=box)
+        ax.set(xlabel=x_name, ylabel=y_name, title='SVD semantic map of the test reviews')
+        ax.legend(title='True sentiment', loc='lower left')
         return fig
 
     def save(self, fig, name):
