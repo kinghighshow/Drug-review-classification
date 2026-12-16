@@ -1,6 +1,6 @@
 # Drug Review Sentiment Classification
 
-**CSCN8245 Final Project.** This project does binary sentiment classification of patient drug reviews and compares three text classification pipelines, two of which use dimensionality reduction:
+**PROG8245 Final Project.** This project does binary sentiment classification of patient drug reviews and compares three text classification pipelines, two of which use dimensionality reduction:
 
 | # | Pipeline |
 |---|----------|
@@ -65,7 +65,8 @@ Extras in the notebook: one-review walkthrough, "Ask the models" live demo, name
 │   ├── drug_review_classification.ipynb      # main team notebook (run this)
 │   ├── drug_review_classification.html       # HTML export of the main notebook
 │   ├── john_data_eda.ipynb                   # full data preparation + EDA
-│   └── Echezona_Oji_CSCN8245_Final_Project.ipynb  # SVD/PCA stage notebook (reference)
+│   ├── antonio_naive_bayes_baseline.ipynb    # Model 1 (Naive Bayes) analysis
+│   └── Echezona_Oji_PROG8245_Final_Project.ipynb  # SVD/PCA stage notebook (reference)
 ├── results/               # metrics, variance, sweep, hall of shame (CSV / JSON)
 ├── src/
 │   ├── config.py          # shared constants (random state, TF-IDF + reduction settings)
@@ -114,3 +115,7 @@ Every run rewrites `figures/` and `results/`. With the pinned versions the numbe
 | John | Data loading, cleaning and EDA; one-review walkthrough |
 | Antonio | TF-IDF features, stopword policy, Naive Bayes baseline |
 | Eche | TruncatedSVD and PCA with Logistic Regression, explained variance, component sweep |
+
+## Use of AI tools
+
+AI assistance (Claude, by Anthropic) was used for parts of the code integration, charts and written documentation in this repository. All results come from running the code here.
