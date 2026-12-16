@@ -8362,10 +8362,10 @@ Seed: 42 | TF-IDF features: 5000 | Components: 100
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>What the EDA tells us</strong></p>
 <ul>
-<li><strong>Ratings are skewed positive.</strong> 2,329 reviews are rated 8–10 but only 902 are rated 1–4, which is why we keep every negative and sample the positives.</li>
-<li><strong>Length does not separate the classes.</strong> Negative and positive training reviews have almost the same length distribution (John measured Cohen's d ≈ 0.04), so the models have to use <em>which</em> words appear, not how many.</li>
-<li><strong>Where people write is informative.</strong> Positive reviewers write more in the <em>Benefits</em> field; negative reviewers write more in the <em>Side effects</em> field. Once the three fields are joined, a model only sees this through words such as "side effects", "nausea" or "relief".</li>
-<li><strong>Negation is everywhere.</strong> About 81% of reviews in both classes contain an explicit negation (John's section 10), so "not" alone is not a negative signal. Phrases such as "no side effects" vs "did not help" matter, which is why the stopword list keeps negations and the word "side".</li>
+<li>Ratings are skewed positive. 2,329 reviews are rated 8–10 but only 902 are rated 1–4, which is why we keep every negative and sample the positives.</li>
+<li>Length does not separate the classes. Negative and positive training reviews have almost the same length distribution (John measured Cohen's d ≈ 0.04), so the models have to use <em>which</em> words appear, not how many.</li>
+<li>Where people write is informative. Positive reviewers write more in the <em>Benefits</em> field; negative reviewers write more in the <em>Side effects</em> field. Once the three fields are joined, a model only sees this through words such as "side effects", "nausea" or "relief".</li>
+<li>Negation is everywhere. About 81% of reviews in both classes contain an explicit negation (John's section 10), so "not" alone is not a negative signal. Phrases such as "no side effects" vs "did not help" matter, which is why the stopword list keeps negations and the word "side".</li>
 </ul>
 </div>
 </div>
@@ -8642,10 +8642,10 @@ Reduced matrices (train): (1422, 100) (1422, 100)
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Interpreting the confusion matrices</strong></p>
 <ul>
-<li><strong>All three models lean positive.</strong> Each one makes more false positives than false negatives: they recognise positive reviews (recall 0.82–0.90) better than negative ones (0.67–0.72). The positive class is slightly larger, and many negative reviews still describe some benefit ("it helped at first, but…"), which pulls them towards positive.</li>
-<li><strong>Naive Bayes</strong> has the fewest total errors (94). It almost never misses a positive review (24 false negatives) but lets 70 negative reviews through as positive.</li>
-<li><strong>SVD + LR</strong> makes the most errors (109). Compressing to 100 uncentred components blurs some of the specific words (e.g. "worst", "no benefits") that separate the classes.</li>
-<li><strong>PCA + LR</strong> is the most <em>balanced</em> model: it catches the most negative reviews (163 of 225, the fewest false positives at 62) at the price of more false negatives (46). If missing a bad experience is the costlier error, PCA + LR has the most useful error profile even though its accuracy is lower than Naive Bayes.</li>
+<li>All three models lean positive. Each one makes more false positives than false negatives: they recognise positive reviews (recall 0.82–0.90) better than negative ones (0.67–0.72). The positive class is slightly larger, and many negative reviews still describe some benefit ("it helped at first, but…"), which pulls them towards positive.</li>
+<li>Naive Bayes has the fewest total errors (94). It almost never misses a positive review (24 false negatives) but lets 70 negative reviews through as positive.</li>
+<li>SVD + LR makes the most errors (109). Compressing to 100 uncentred components blurs some of the specific words (e.g. "worst", "no benefits") that separate the classes.</li>
+<li>PCA + LR is the most <em>balanced</em> model: it catches the most negative reviews (163 of 225, the fewest false positives at 62) at the price of more false negatives (46). If missing a bad experience is the costlier error, PCA + LR has the most useful error profile even though its accuracy is lower than Naive Bayes.</li>
 </ul>
 </div>
 </div>
@@ -8791,10 +8791,10 @@ Reduced matrices (train): (1422, 100) (1422, 100)
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>What the comparison shows</strong></p>
 <ul>
-<li><strong>Naive Bayes wins on this split</strong> (accuracy 0.802, F1 0.828), using all 5,000 sparse features and training in milliseconds. It is a strong text baseline because each word contributes independent evidence, and rare but decisive words ("horrible", "no benefits", "greatly reduced") keep their full weight.</li>
-<li><strong>Reducing 5,000 features to 100 costs about 3 accuracy points.</strong> SVD + LR (0.771) and PCA + LR (0.773) are close to each other, and both keep most of the baseline's performance with 2% of the features.</li>
-<li><strong>PCA + LR has the best precision</strong> (0.767): when it says "positive" it is most often right, matching its balanced confusion matrix. Naive Bayes has by far the best recall (0.904).</li>
-<li><strong>The differences are small.</strong> With 475 test reviews, one review is about 0.2 accuracy points, so a gap of 3 points is roughly 15 reviews. This ranking describes one split; it is not proof that one method is better in general.</li>
+<li>Naive Bayes wins on this split (accuracy 0.802, F1 0.828), using all 5,000 sparse features and training in milliseconds. It is a strong text baseline because each word contributes independent evidence, and rare but decisive words ("horrible", "no benefits", "greatly reduced") keep their full weight.</li>
+<li>Reducing 5,000 features to 100 costs about 3 accuracy points. SVD + LR (0.771) and PCA + LR (0.773) are close to each other, and both keep most of the baseline's performance with 2% of the features.</li>
+<li>PCA + LR has the best precision (0.767): when it says "positive" it is most often right, matching its balanced confusion matrix. Naive Bayes has by far the best recall (0.904).</li>
+<li>The differences are small. With 475 test reviews, one review is about 0.2 accuracy points, so a gap of 3 points is roughly 15 reviews. This ranking describes one split; it is not proof that one method is better in general.</li>
 </ul>
 </div>
 </div>
@@ -8952,8 +8952,8 @@ Reduced matrices (train): (1422, 100) (1422, 100)
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Reading the curves</strong></p>
 <ul>
-<li><strong>No component dominates.</strong> The largest SVD component explains under 1% of the variance and the largest PCA component about 0.3%. Text is high-dimensional and most of the 5,000 terms are rare, so the variance is spread thinly across many directions.</li>
-<li><strong>The cumulative curves climb steadily</strong> instead of flattening early, reaching 24.1% (SVD) and 16.0% (PCA) at 100 components. There is no obvious "elbow" that would tell us where to stop, which is why we ran the component sweep in section 10.</li>
+<li>No component dominates. The largest SVD component explains under 1% of the variance and the largest PCA component about 0.3%. Text is high-dimensional and most of the 5,000 terms are rare, so the variance is spread thinly across many directions.</li>
+<li>The cumulative curves climb steadily instead of flattening early, reaching 24.1% (SVD) and 16.0% (PCA) at 100 components. There is no obvious "elbow" that would tell us where to stop, which is why we ran the component sweep in section 10.</li>
 <li>SVD's first component explains only 0.2% even though it has the largest singular value: because SVD does not centre the data, its first component points at the "average review" and most of its energy is the mean, which does not count as variance.</li>
 <li>PCA's curve is lower because standardising gives every rare term the same variance (1) as a common one, which spreads the variance even more evenly across directions.</li>
 <li>Even so, both reduced models keep most of the baseline's accuracy. <strong>The sentiment signal lives in a small part of the variance</strong>: the components that separate positive from negative reviews are not necessarily the ones with the most variance (see the next section).</li>
@@ -9693,11 +9693,11 @@ Reduced matrices (train): (1422, 100) (1422, 100)
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>What the sweep shows</strong></p>
 <ul>
-<li><strong>Very few components is clearly worse.</strong> At k = 10 both methods lose a lot (validation F1 0.76 for SVD, 0.73 for PCA).</li>
-<li><strong>SVD plateaus early.</strong> From about k = 30 onwards its validation F1 stays between 0.80 and 0.85, peaking at k = 80 (0.849). Adding components beyond that brings no reliable gain.</li>
-<li><strong>PCA peaks at k = 100 (0.813) and then gets worse</strong>, down to 0.77 at k = 200. Because standardisation gives rare terms the same weight as common ones, later PCA components mostly describe rare words, which adds noise for a model trained on about 1,000 reviews.</li>
-<li><strong>SVD beats PCA at almost every k</strong> on this validation split, even though on the test set the two are almost tied. Differences of 0.01–0.02 are within the noise of a 356-review validation set.</li>
-<li><strong>k = 100 is a reasonable choice:</strong> it is on SVD's plateau and is PCA's best value. Cumulative variance keeps rising with k while F1 does not, which again shows that more variance does not mean better sentiment classification.</li>
+<li>Very few components is clearly worse. At k = 10 both methods lose a lot (validation F1 0.76 for SVD, 0.73 for PCA).</li>
+<li>SVD plateaus early. From about k = 30 onwards its validation F1 stays between 0.80 and 0.85, peaking at k = 80 (0.849). Adding components beyond that brings no reliable gain.</li>
+<li>PCA peaks at k = 100 (0.813) and then gets worse, down to 0.77 at k = 200. Because standardisation gives rare terms the same weight as common ones, later PCA components mostly describe rare words, which adds noise for a model trained on about 1,000 reviews.</li>
+<li>SVD beats PCA at almost every k on this validation split, even though on the test set the two are almost tied. Differences of 0.01–0.02 are within the noise of a 356-review validation set.</li>
+<li>k = 100 is a reasonable choice: it is on SVD's plateau and is PCA's best value. Cumulative variance keeps rising with k while F1 does not, which again shows that more variance does not mean better sentiment classification.</li>
 </ul>
 </div>
 </div>
@@ -10162,11 +10162,11 @@ Reduced matrices (train): (1422, 100) (1422, 100)
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>What the walkthrough shows</strong></p>
 <ul>
-<li><strong>Cleaning</strong> decodes <code>&amp;amp;</code> to <code>&amp;</code> and strips the stray quotes; the rating turns into the label (9 and 8 → positive, 2 → negative).</li>
-<li><strong>Tokenising</strong> keeps "no", "not" and "side", so the clear negative produces the bigram <code>not help</code> and the positive produces <code>no side</code> and <code>side effects</code>.</li>
-<li><strong>TF-IDF</strong> turns each review into a 5,000-long vector with only 13–19 non-zero values (99.6% zeros). Bigrams such as <code>not effective</code>, <code>not help</code> and <code>felt better</code> get some of the highest weights.</li>
-<li><strong>SVD and PCA</strong> squeeze that into 100 dense numbers. PCA values are larger because PCA works on standardised features.</li>
-<li><strong>Predictions.</strong> All three models get the clear positive and the clear negative right. The <strong>mixed review</strong> (rated 8, but it mentions dizziness, nausea and "unpleasant") splits the models: SVD + LR says positive (0.54), Naive Bayes is on the fence (0.50) and PCA + LR says negative (0.28). Mixed reviews like this are exactly where most real errors come from.</li>
+<li>Cleaning decodes <code>&amp;amp;</code> to <code>&amp;</code> and strips the stray quotes; the rating turns into the label (9 and 8 → positive, 2 → negative).</li>
+<li>Tokenising keeps "no", "not" and "side", so the clear negative produces the bigram <code>not help</code> and the positive produces <code>no side</code> and <code>side effects</code>.</li>
+<li>TF-IDF turns each review into a 5,000-long vector with only 13–19 non-zero values (99.6% zeros). Bigrams such as <code>not effective</code>, <code>not help</code> and <code>felt better</code> get some of the highest weights.</li>
+<li>SVD and PCA squeeze that into 100 dense numbers. PCA values are larger because PCA works on standardised features.</li>
+<li>Predictions. All three models get the clear positive and the clear negative right. The <strong>mixed review</strong> (rated 8, but it mentions dizziness, nausea and "unpleasant") splits the models: SVD + LR says positive (0.54), Naive Bayes is on the fence (0.50) and PCA + LR says negative (0.28). Mixed reviews like this are exactly where most real errors come from.</li>
 </ul>
 </div>
 </div>
@@ -10364,14 +10364,15 @@ Reduced matrices (train): (1422, 100) (1422, 100)
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>What the demo reveals</strong> (tested with Antonio's tricky cases)</p>
+<p><strong>What the demo shows</strong></p>
 <ul>
-<li><strong>Simple negation works.</strong> "It did not help at all" is negative for every model, and "No side effects at all and my migraines are finally gone" is positive, because <code>not help</code> and <code>no side</code> are features.</li>
-<li><strong>Word order is invisible.</strong> "Worked great for the first month, then the side effects became unbearable" is called positive by all three, and "Terrible taste, but it cleared my infection" negative by all three. A bag of words cannot tell that the second half of the sentence is what matters.</li>
-<li><strong>Sarcasm fools everything.</strong> "Oh great, another pill that does nothing…" is positive for all three models.</li>
-<li><strong>"Not bad."</strong> splits the models: two words give very little evidence, so the probabilities stay near 0.5.</li>
+<li>Simple negation works. "It did not help at all" is negative for every model, and "No side effects at all and my migraines are finally gone" is positive, because <code>not help</code> and <code>no side</code> are features.</li>
+<li>Word order is invisible. "Worked great for the first month, then the side effects became unbearable" is called positive by all three, and "Terrible taste, but it cleared my infection" negative by all three. A bag of words cannot tell that the second half of the sentence is what matters.</li>
+<li>Sarcasm fools everything. "Oh great, another pill that does nothing…" is positive for all three models.</li>
+<li>"Not bad." splits the models: two words give very little evidence, so the probabilities stay near 0.5.</li>
 <li>Most probabilities on these short reviews sit between 0.25 and 0.8. The models are much less sure on one-sentence inputs than on real reviews, which are about 120 words long.</li>
 </ul>
+<p>Antonio's notebook (<code>antonio_naive_bayes_baseline.ipynb</code>, section 8) tests more tricky reviews on the baseline.</p>
 </div>
 </div>
 </div>
@@ -10563,10 +10564,10 @@ Reduced matrices (train): (1422, 100) (1422, 100)
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Why the models fail here</strong></p>
 <ul>
-<li><strong>Some "mistakes" are label noise.</strong> The tooth-infection review is rated 10, yet the text describes going into shock with a swollen tongue and face. All three models call it negative, which is arguably the correct reading of the text; the rating probably reflects that the infection was cured.</li>
-<li><strong>Describing the illness is not describing the drug.</strong> The review rated 10 for "always crying" talks about crying, sighing and bursting into tears, which are symptoms <em>before</em> treatment. The models see sad words and predict negative with high confidence (0.95 for PCA + LR).</li>
-<li><strong>Mild wording with a low rating.</strong> The ADHD review rated 4 says the drug "helped me marginally" and there were not "much side effects". The text sounds positive; the disappointment is only in the rating. The acne review rated 2 says "no side effects noticed" and never states that it failed.</li>
-<li><strong>Errors are shared.</strong> 69 test reviews fool all three models, so most errors come from the reviews themselves (mixed, mislabelled or implicit), not from one model's weakness. PCA + LR is the most over-confident when it is wrong (confidence above 0.9).</li>
+<li>Some "mistakes" are label noise. The tooth-infection review is rated 10, yet the text describes going into shock with a swollen tongue and face. All three models call it negative, which is arguably the correct reading of the text; the rating probably reflects that the infection was cured.</li>
+<li>Describing the illness is not describing the drug. The review rated 10 for "always crying" talks about crying, sighing and bursting into tears, which are symptoms <em>before</em> treatment. The models see sad words and predict negative with high confidence (0.95 for PCA + LR).</li>
+<li>Mild wording with a low rating. The ADHD review rated 4 says the drug "helped me marginally" and there were not "much side effects". The text sounds positive; the disappointment is only in the rating. The acne review rated 2 says "no side effects noticed" and never states that it failed.</li>
+<li>Errors are shared. 69 test reviews fool all three models, so most errors come from the reviews themselves (mixed, mislabelled or implicit), not from one model's weakness. PCA + LR is the most over-confident when it is wrong (confidence above 0.9).</li>
 </ul>
 </div>
 </div>
@@ -10646,7 +10647,7 @@ Reduced matrices (train): (1422, 100) (1422, 100)
 <p><strong>Reading the map</strong></p>
 <ul>
 <li>Along <strong>component 6</strong> (horizontal) positive reviews drift to the right, towards sleep-related reviews ("sleep", "night", "asleep"), while the left end, which on the original axis is about hair loss, weight and stopping a drug, holds more negative reviews.</li>
-<li><strong>Component 7</strong> (vertical) separates far less: pain relief ("reduced") at the top versus "did not" at the bottom.</li>
+<li>Component 7 (vertical) separates far less: pain relief ("reduced") at the top versus "did not" at the bottom.</li>
 <li>The two classes still <strong>overlap heavily in the middle</strong>. No pair of components separates sentiment on its own; Logistic Regression needs to combine all 100 to reach 77% accuracy. This is also why the semantic map is better at showing <em>what reviews are about</em> than <em>how the patient felt</em>.</li>
 </ul>
 </div>
@@ -10804,8 +10805,8 @@ Reduced matrices (train): (1422, 100) (1422, 100)
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>What stands out</strong></p>
 <ul>
-<li><strong>Acne is the hardest condition</strong> (0.52–0.67 accuracy). Acne reviews talk about dryness, peeling and redness whether or not the treatment worked, and benefit language ("clearer skin") is similar in both classes.</li>
-<li><strong>Birth control and anxiety are easiest for Naive Bayes</strong> (1.00 and 0.94). The reduced models lose more here, possibly because the specific words for these conditions get blended into broader components.</li>
+<li>Acne is the hardest condition (0.52–0.67 accuracy). Acne reviews talk about dryness, peeling and redness whether or not the treatment worked, and benefit language ("clearer skin") is similar in both classes.</li>
+<li>Birth control and anxiety are easiest for Naive Bayes (1.00 and 0.94). The reduced models lose more here, possibly because the specific words for these conditions get blended into broader components.</li>
 <li>Naive Bayes is best or tied for best on 4 of the 6 conditions, matching the overall ranking. With 8–24 reviews per condition, these differences are suggestive, not significant.</li>
 </ul>
 </div>

@@ -115,3 +115,7 @@ Every run rewrites `figures/` and `results/`. With the pinned versions the numbe
 | John | Data loading, cleaning and EDA; one-review walkthrough |
 | Antonio | TF-IDF features, stopword policy, Naive Bayes baseline |
 | Eche | TruncatedSVD and PCA with Logistic Regression, explained variance, component sweep |
+
+## Use of AI tools
+
+AI assistance (Claude, by Anthropic) was used for parts of the code integration, charts and written documentation in this repository. All results come from running the code here.
