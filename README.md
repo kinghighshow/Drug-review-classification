@@ -2,6 +2,15 @@
 
 **PROG8245 Final Project.** This project does binary sentiment classification of patient drug reviews and compares three text classification pipelines, two of which use dimensionality reduction:
 
+## Team
+
+| Member | Role |
+|---|---|
+| Sultan | Team lead: repo, integration, evaluation, visuals, model comparison, live demo, README |
+| John | Data loading, cleaning and EDA; one-review walkthrough |
+| Antonio | TF-IDF features, stopword policy, Naive Bayes baseline |
+| Eche | TruncatedSVD and PCA with Logistic Regression, explained variance, component sweep |
+
 | # | Pipeline |
 |---|----------|
 | 1 | TF-IDF → Multinomial Naive Bayes (baseline) |
@@ -107,15 +116,3 @@ pip install -r requirements.txt
 
 Every run rewrites `figures/` and `results/`. With the pinned versions the numbers above reproduce exactly.
 
-## Team
-
-| Member | Role |
-|---|---|
-| Sultan | Team lead: repo, integration, evaluation, visuals, model comparison, live demo, README |
-| John | Data loading, cleaning and EDA; one-review walkthrough |
-| Antonio | TF-IDF features, stopword policy, Naive Bayes baseline |
-| Eche | TruncatedSVD and PCA with Logistic Regression, explained variance, component sweep |
-
-## Use of AI tools
-
-AI assistance (Claude, by Anthropic) was used for parts of the code integration, charts and written documentation in this repository. All results come from running the code here.
