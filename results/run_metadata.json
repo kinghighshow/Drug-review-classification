@@ -1,6 +1,6 @@
 {
   "versions": {
-    "python": "3.13.18",
+    "python": "3.14.7",
     "numpy": "2.5.5",
     "pandas": "3.1.2",
     "sklearn": "1.10.0",
@@ -21,8 +21,8 @@
   },
   "seed": 42,
   "stopwords": 303,
-  "svd_variance": 0.24054291551847568,
-  "pca_variance": 0.16037588262297592,
+  "svd_variance": 0.2405429155184756,
+  "pca_variance": 0.16037588262297586,
   "test_metrics": {
     "Naive Bayes": {
       "accuracy": 0.7979,
