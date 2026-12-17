@@ -2,7 +2,7 @@
 
 **PROG8245 Final Project.** Binary sentiment classification of patient drug reviews, comparing a sparse Naive Bayes baseline with two Logistic Regression models that first reduce 5,000 TF-IDF features to 100 components.
 
-**[Open the notebook](drug_review_classification.ipynb)** · **[HTML report](drug_review_classification.html)** · [Figures](figures/) · [Result tables](results/)
+**[Open the notebook](drug_review_classification.ipynb)** · · [Figures](figures/) · [Result tables](results/)
 
 ## Team
 
