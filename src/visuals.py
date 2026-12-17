@@ -92,6 +92,20 @@ class ReviewVisualizer:
         ax.legend(title='True sentiment', loc='lower left')
         return fig
 
+    def cv_summary(self, cv_df, metrics=('accuracy', 'f1', 'roc_auc', 'mcc')):
+        """Mean ± standard deviation across cross-validation folds for each model."""
+        models = list(dict.fromkeys(cv_df.model))
+        fig, axes = plt.subplots(1, len(metrics), figsize=(4 * len(metrics), 4), layout='constrained', sharey=False)
+        for ax, metric in zip(axes, metrics):
+            stats = cv_df.groupby('model')[metric].agg(['mean', 'std']).reindex(models)
+            ax.errorbar(stats['mean'], np.arange(len(models)), xerr=stats['std'], fmt='o', capsize=4, color='#4776A8')
+            for _, row in cv_df.iterrows():
+                ax.scatter(row[metric], models.index(row.model) + 0.18, s=8, color='grey', alpha=.6)
+            ax.set_yticks(np.arange(len(models)), models if ax is axes[0] else [''] * len(models))
+            ax.invert_yaxis(); ax.grid(axis='x', alpha=.3); ax.set_title(metric.replace('_', ' ').upper() if metric in ('mcc', 'roc_auc') else metric.capitalize())
+        fig.suptitle('5-fold cross-validation on the training set (mean ± std; grey dots = folds)', fontweight='bold')
+        return fig
+
     def save(self, fig, name):
         path=self.output_dir / f'{name}.png'
         fig.savefig(path, dpi=160, bbox_inches='tight')

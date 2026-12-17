@@ -1,8 +1,8 @@
-,Naive Bayes,SVD + LR,PCA + LR
-No side effects at all and my migraines are finally gone.,Positive (0.69),Positive (0.73),Positive (0.66)
-It did not help at all.,Negative (0.35),Negative (0.24),Negative (0.36)
-"Worked great for the first month, then the side effects became unbearable.",Positive (0.60),Positive (0.69),Positive (0.78)
-"I was skeptical, but this medication saved my life.",Positive (0.64),Positive (0.64),Positive (0.56)
-Not bad.,Positive (0.59),Negative (0.47),Positive (0.61)
-"Terrible taste, but it cleared my infection in three days.",Negative (0.41),Negative (0.39),Negative (0.36)
-"Oh great, another pill that does nothing except make me dizzy.",Positive (0.58),Positive (0.65),Positive (0.63)
+review,Naive Bayes,SVD + LR,PCA + LR
+No side effects at all and my migraines are finally gone.,Positive (0.68),Positive (0.73),Positive (0.71)
+It did not help at all.,Negative (0.35),Negative (0.24),Negative (0.30)
+"Worked great for the first month, then the side effects became unbearable.",Positive (0.60),Positive (0.69),Positive (0.70)
+"I was skeptical, but this medication saved my life.",Positive (0.64),Positive (0.63),Negative (0.46)
+Not bad.,Positive (0.59),Negative (0.46),Positive (0.58)
+"Terrible taste, but it cleared my infection in three days.",Negative (0.41),Negative (0.38),Negative (0.32)
+"Oh great, another pill that does nothing except make me dizzy.",Positive (0.58),Positive (0.66),Positive (0.59)

@@ -1,11 +1,11 @@
-component,positive_terms,negative_terms,correlation_with_label
-1,"not, side, effects, day, side effects, taking, no, drug","prescribed tri, tell doctor, having breakouts, ada, ii, criminal record, 125 mcg, hope helps",-0.03511576541133958
-2,"skin, acne, face, dry, cream, apply, use, dry skin","taking, depression, anxiety, sleep, pain, mg, drug, feel",0.07039672166286799
-3,"side effects, pain, effects, side, blood, infection, no side, no","sleep, depression, feel, anxiety, night, weight, better, life",-0.10251326639304346
-4,"blood, pressure, blood pressure, high, weight, high blood, daily, lowered","pain, days, hours, infection, stomach, headache, relief, nausea",0.137641512287901
-5,"pressure, blood pressure, blood, pain, sleep, high, like, hours","side effects, effects, side, depression, no, no side, months, mood",-0.07662415565779351
-6,"sleep, night, asleep, morning, side effects, effects, hours, fall","hair, stopped, pain, loss, weight, severe, months, hair loss",0.33141858990795997
-7,"pain, daily, mg, reduced, increased, hair, loss, headache","did, did not, not, infection, took, blood pressure, doctor, pressure",0.15435705129109406
-8,"hair, pill, loss, hair loss, day, pill day, weight, stomach","anxiety, depression, drug, pain, mg, prescribed, weeks, severe",0.1271690007794808
-9,"pain, side effects, effects, side, sleep, night, help, very","mg, days, infection, day, dose, daily, antibiotic, symptoms",-0.10211983239544997
-10,"did not, did, not, medication, pain, daily, taking medication, experience","side effects, days, day, effects, side, no, no side, felt",0.08528410952596531
+component,positive_terms,negative_terms,corr_with_label
+1,"not, side, effects, day, side effects, taking, no, drug","bad cholesterol, doctor right, antipsychotic, consistant, allergy shots, check liver, ada, affect drug",-0.035
+2,"skin, acne, face, dry, cream, use, apply, dry skin","taking, depression, anxiety, sleep, mg, pain, drug, feel",0.07
+3,"pain, side effects, effects, side, infection, no side, no, blood","sleep, depression, feel, anxiety, night, weight, better, life",-0.111
+4,"blood, pressure, blood pressure, high, weight, high blood, lowered, hair","pain, days, hours, infection, stomach, headache, relief, sleep",0.129
+5,"pressure, blood pressure, blood, pain, sleep, high, like, hours","side effects, effects, side, depression, no, no side, months, mood",-0.071
+6,"sleep, night, asleep, side effects, effects, morning, hours, side","hair, pain, stopped, loss, weight, severe, months, hair loss",0.326
+7,"pain, daily, mg, reduced, increased, loss, hair, relief","did, did not, not, infection, took, doctor, blood pressure, pressure",0.163
+8,"hair, pill, hair loss, loss, day, weight, pill day, stomach","anxiety, depression, drug, pain, severe, prescribed, weeks, helped",0.134
+9,"pain, side effects, effects, side, sleep, hair, night, help","mg, days, infection, day, dose, symptoms, daily, reduced",-0.099
+10,"did not, did, not, medication, pain, daily, minutes, experience","side effects, days, effects, side, day, no, no side, infection",0.094

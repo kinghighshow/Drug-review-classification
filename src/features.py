@@ -1,109 +1,84 @@
-"""Feature extraction: TF-IDF plus TruncatedSVD and PCA reductions."""
+"""Text features: deterministic TF-IDF, the stopword policy and helpers for the reduction steps."""
 
 import numpy as np
 import pandas as pd
 from scipy import sparse
-from sklearn.decomposition import TruncatedSVD, PCA
-from sklearn.preprocessing import StandardScaler
-from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, TfidfVectorizer
+from sklearn.base import BaseEstimator, TransformerMixin
+from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, CountVectorizer, TfidfVectorizer
 
 from src import config
 
-# Negation words are kept as features. scikit-learn's default English stopword
-# list removes them, which would turn "did not help" into "did help" and make a
-# negative review look positive. Keeping them lets bigrams such as "not help"
-# and "no side" reach the model.
+# Negation words are kept as features. scikit-learn's English stopword list removes
+# them, which would turn "did not help" into "did help".
 NEGATION_WORDS = frozenset({
     "no", "not", "nor", "never", "none", "nothing",
     "nobody", "neither", "nowhere", "cannot", "without",
 })
 
-# Context words that scikit-learn's list also removes but that carry meaning in
-# drug reviews: "side" (side effects), "very" and "too" (intensity, e.g. "too
-# much", "very well") and "against". The team decided to keep them as features.
+# Context words the default list also removes but that carry meaning in drug reviews:
+# "side" (side effects), "very" and "too" (intensity) and "against".
 CONTEXT_WORDS = frozenset({"side", "very", "too", "against"})
 
-# Stopword list used by TF-IDF: scikit-learn's English list minus the negations
-# and the context words above.
+# 318 - 11 - 4 = 303 stopwords.
 STOP_WORDS = sorted(ENGLISH_STOP_WORDS - NEGATION_WORDS - CONTEXT_WORDS)
 
 
-class FeatureBuilder:
-    """Fits the vectoriser and reducers on the training data only, then transforms both splits."""
+class DeterministicTfidf(BaseEstimator, TransformerMixin):
+    """TF-IDF whose max_features selection does not depend on the platform.
+
+    scikit-learn ranks terms by corpus frequency with an unstable sort, so terms tied
+    at the cut-off (about 1,900 terms here compete for the last ~480 places) can be
+    chosen differently on different machines. This transformer ranks by frequency and
+    breaks ties alphabetically, then fits a TfidfVectorizer on that fixed vocabulary.
+    It is fit on training text only, so it can sit at the start of a Pipeline.
+    """
 
     def __init__(self, max_features=config.MAX_FEATURES, ngram_range=config.NGRAM_RANGE,
-                 min_df=config.MIN_DF, sublinear_tf=config.SUBLINEAR_TF,
-                 stop_words=STOP_WORDS, n_components=config.N_COMPONENTS,
-                 random_state=config.RANDOM_STATE):
+                 min_df=config.MIN_DF, sublinear_tf=config.SUBLINEAR_TF, stop_words=STOP_WORDS):
         self.max_features = max_features
         self.ngram_range = ngram_range
         self.min_df = min_df
         self.sublinear_tf = sublinear_tf
         self.stop_words = stop_words
-        self.n_components = n_components
-        self.random_state = random_state
-        self.vectorizer = None  # set by fit_tfidf; reused to transform new reviews (live demo)
 
-    def fit_tfidf(self, X_train, X_test):
-        """Fit TF-IDF on the training text only, then transform both splits.
+    def fit(self, X, y=None):
+        counter = CountVectorizer(ngram_range=self.ngram_range, min_df=self.min_df,
+                                  stop_words=self.stop_words)
+        counts = counter.fit_transform(X)
+        terms = counter.get_feature_names_out()
+        frequency = np.asarray(counts.sum(axis=0)).ravel()
+        order = np.lexsort((terms, -frequency))          # frequency desc, then term asc
+        vocabulary = sorted(terms[order[:self.max_features]])
+        self.vectorizer_ = TfidfVectorizer(vocabulary=vocabulary, ngram_range=self.ngram_range,
+                                           sublinear_tf=self.sublinear_tf, stop_words=self.stop_words)
+        self.vectorizer_.fit(X)
+        return self
 
-        Uses unigrams and bigrams, min_df, sublinear tf and STOP_WORDS (negations kept).
-        Returns the sparse train and test matrices and keeps the fitted vectorizer in
-        self.vectorizer.
-        """
-        self.vectorizer = TfidfVectorizer(
-            max_features=self.max_features,
-            ngram_range=self.ngram_range,
-            min_df=self.min_df,
-            sublinear_tf=self.sublinear_tf,
-            stop_words=self.stop_words,
-        )
-        X_train_tfidf = self.vectorizer.fit_transform(X_train)  # learns vocabulary + IDF from train only
-        X_test_tfidf = self.vectorizer.transform(X_test)        # reuses them, so nothing leaks from test
-        return X_train_tfidf, X_test_tfidf
+    def transform(self, X):
+        return self.vectorizer_.transform(X)
 
-    def fit_svd(self, X_train_tfidf, X_test_tfidf):
-        self._check_rank(X_train_tfidf)
-        self.svd = TruncatedSVD(n_components=self.n_components, n_iter=7,
-                               random_state=self.random_state)
-        train = self.svd.fit_transform(X_train_tfidf)
-        return train, self.svd.transform(X_test_tfidf)
+    def get_feature_names_out(self, input_features=None):
+        return self.vectorizer_.get_feature_names_out()
 
-    def fit_pca(self, X_train_tfidf, X_test_tfidf):
-        self._check_rank(X_train_tfidf)
-        self.scaler = StandardScaler()
-        train = self.scaler.fit_transform(self._dense(X_train_tfidf))
-        test = self.scaler.transform(self._dense(X_test_tfidf))
-        self.pca = PCA(n_components=self.n_components, svd_solver='randomized',
-                       iterated_power=7, random_state=self.random_state)
-        return self.pca.fit_transform(train), self.pca.transform(test)
-
-    def _check_rank(self, X):
-        if not 1 <= self.n_components < min(X.shape):
-            raise ValueError(f'n_components must be between 1 and {min(X.shape)-1}; got {self.n_components}')
+    def build_analyzer(self):
+        return self.vectorizer_.build_analyzer()
 
 
-    @staticmethod
-    def _dense(X):
-        # Dense PCA is deliberate for this small project, but not unbounded corpora.
+def to_dense(X):
+    """Sparse -> dense array, needed before StandardScaler and PCA."""
+    if sparse.issparse(X):
         if X.shape[0] * X.shape[1] * 8 > 1_000_000_000:
-            raise MemoryError('Dense matrix exceeds 1 GB; reduce data/features or use SVD.')
-        return X.toarray() if sparse.issparse(X) else np.asarray(X)
+            raise MemoryError("Dense matrix exceeds 1 GB; use TruncatedSVD instead.")
+        return X.toarray()
+    return np.asarray(X)
 
 
-    def transform_svd(self, texts):
-        return self.svd.transform(self.vectorizer.transform(texts))
-
-
-    def transform_pca(self, texts):
-        return self.pca.transform(self.scaler.transform(self._dense(self.vectorizer.transform(texts))))
-
-
-    def svd_terms(self, n_components=10, n_terms=8):
-        terms = self.vectorizer.get_feature_names_out()
-        rows = []
-        for i, weights in enumerate(self.svd.components_[:n_components]):
-            rows.append({'component': i+1,
-                'positive_terms': ', '.join(terms[np.argsort(weights)[-n_terms:][::-1]]),
-                'negative_terms': ', '.join(terms[np.argsort(weights)[:n_terms]])})
-        return pd.DataFrame(rows)
+def component_terms(components, feature_names, n_components=10, n_terms=8):
+    """Highest and lowest weighted terms for each SVD/PCA component."""
+    feature_names = np.asarray(feature_names)
+    rows = []
+    for i, weights in enumerate(components[:n_components]):
+        rows.append({"component": i + 1,
+                     "positive_terms": ", ".join(feature_names[np.argsort(weights)[-n_terms:][::-1]]),
+                     "negative_terms": ", ".join(feature_names[np.argsort(weights)[:n_terms]])})
+    return pd.DataFrame(rows)

@@ -21,14 +21,32 @@
   },
   "seed": 42,
   "stopwords": 303,
-  "kept_context_words": [
-    "against",
-    "side",
-    "too",
-    "very"
-  ],
-  "svd_variance": 0.24058137455427922,
-  "pca_variance": 0.1598634186260141,
-  "reproducible_predictions": true,
-  "inference_did_not_refit": true
+  "svd_variance": 0.24054291551847568,
+  "pca_variance": 0.16037588262297592,
+  "test_metrics": {
+    "Naive Bayes": {
+      "accuracy": 0.7979,
+      "f1": 0.8235,
+      "mcc": 0.6013,
+      "roc_auc": 0.8883
+    },
+    "SVD + LR": {
+      "accuracy": 0.7726,
+      "f1": 0.7993,
+      "mcc": 0.5473,
+      "roc_auc": 0.8644
+    },
+    "PCA + LR": {
+      "accuracy": 0.7853,
+      "f1": 0.8031,
+      "mcc": 0.5693,
+      "roc_auc": 0.8604
+    },
+    "LR (full TF-IDF)": {
+      "accuracy": 0.7979,
+      "f1": 0.8216,
+      "mcc": 0.5991,
+      "roc_auc": 0.8895
+    }
+  }
 }
